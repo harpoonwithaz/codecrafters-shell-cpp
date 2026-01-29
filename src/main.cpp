@@ -11,12 +11,12 @@ void echo(std::string& str)
 
 int main() 
 {
-    // Flush after every std::cout / std:cerr
-    std::cout << std::unitbuf;
-    std::cerr << std::unitbuf;
-
     while (true) 
     {
+        // Flush after every std::cout / std:cerr
+        std::cout << std::unitbuf;
+        std::cerr << std::unitbuf;
+
         std::cout << "$ ";
         std::string userInput;
         getline(std::cin, userInput);
@@ -24,7 +24,7 @@ int main()
         // parses input to command and arguments
         size_t spacePos = userInput.find(" "); // separator between builtin and arguments
         std::string builtin = userInput.substr(0, spacePos);
-        std::string arguments = userInput.substr(spacePos, -1);
+        std::string arguments = userInput.substr(spacePos + 1, -1); // starts at char after space
 
         if (builtin == "exit") break;
         if (builtin == "echo") echo(arguments);

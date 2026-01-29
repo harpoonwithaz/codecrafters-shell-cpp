@@ -19,9 +19,9 @@ int main()
         getline(std::cin, userInput);
 
         // parses input to command and arguments
-        size_t spacePos = userInput.find(" "); // separator between builtin and arguments
+        size_t spacePos = userInput.find(" "); // separator between command and arguments
         std::string builtin = userInput.substr(0, spacePos);
-        std::string arguments = userInput.substr(spacePos + 1, -1); // starts at char after space
+        std::string arguments = (spacePos != std::string::npos) ? userInput.substr(spacePos + 1) : "";
 
         if (builtin == "exit") break;
         else if (builtin == "echo") echo(arguments);

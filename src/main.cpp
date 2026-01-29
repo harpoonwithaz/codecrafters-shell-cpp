@@ -1,13 +1,10 @@
+// main.cpp
+
+#include "builtins.h"
+
 #include <iostream>
 #include <string>
 #include <sstream>
-#include <deque>
-
-// Builtins
-void echo(std::string& str)
-{
-    std::cout << str << std::endl;
-}
 
 int main() 
 {
@@ -28,6 +25,7 @@ int main()
 
         if (builtin == "exit") break;
         if (builtin == "echo") echo(arguments);
+        if (builtin == "type") type(arguments);
         else
         {
             std::cout << userInput << ": command not found" << std::endl;

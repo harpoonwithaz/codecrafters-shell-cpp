@@ -24,8 +24,8 @@ int main()
         std::string arguments = userInput.substr(spacePos + 1, -1); // starts at char after space
 
         if (builtin == "exit") break;
-        if (builtin == "echo") echo(arguments);
-        if (builtin == "type") type(arguments);
+        else if (builtin == "echo") echo(arguments);
+        else if (builtin == "type") type(arguments);
         else
         {
             std::cout << userInput << ": command not found" << std::endl;

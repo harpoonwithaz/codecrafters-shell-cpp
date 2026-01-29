@@ -6,10 +6,15 @@ int main() {
   std::cout << std::unitbuf;
   std::cerr << std::unitbuf;
 
-  // TODO: Uncomment the code below to pass the first stage
-  std::cout << "$ ";
-  std::string userInput;
-  getline(std::cin, userInput);
-  
-  std::cout << userInput << ": command not found";
+  do {
+    // Read
+    std::cout << "$ ";
+    std::string userInput;
+    getline(std::cin, userInput);
+
+    // Eval
+    
+    // Print
+    std::cout << userInput << ": command not found" << std::endl;
+  } while (true);
 }

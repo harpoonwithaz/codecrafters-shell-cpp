@@ -6,11 +6,22 @@
 #include <filesystem>
 #include <cstdlib>
 #include <unistd.h>
+#include <sstream>
 
 // Print string to the console
-void echo(const std::string &str)
+void echo(const std::vector<std::string> &tokens)
 {
-    std::cout << str << std::endl;
+    if (tokens.size() == 1)
+    {
+        return;
+    }
+    
+    // skips the 0th index since it contains the command
+    for (int i = 1; i < tokens.size(); i++)
+    {
+        std::cout << tokens[i] << " ";
+    }
+    std::cout << std::endl;
 }
 
 // Helper function to split PATH and search for executables
@@ -45,10 +56,42 @@ bool isExecutable(const std::filesystem::path &filePath)
     return access(filePath.c_str(), X_OK) == 0;
 }
 
-// Prints type of specified command to console
-void type(const std::string &cmd)
+// Helper function to search for executable in PATH directories
+std::string findExecutable(std::string cmd)
 {
+    std::vector<std::string> pathDirs = parsePATH();
+
+    for (const std::string &dir : pathDirs)
+    {
+        std::filesystem::path fullPath = std::filesystem::path(dir) / cmd;
+
+        if (isExecutable(fullPath))
+        {
+            return fullPath.string();
+        }
+    }
+
+    return ""; // no executable
+}
+
+// Helper function to execute external program with args
+void executeProgram(const std::string &program,
+                    const std::vector<std::string> &args,
+                    const std::string &commandName)
+{
+    
+}
+
+// Prints type of specified command to console
+void type(const std::vector<std::string> &tokens)
+{
+    if (tokens.size() == 1)
+    {
+        return;
+    }
+    
     std::string builtins[3] = {"exit", "echo", "type"};
+    std::string cmd = tokens[1];
 
     // Check if command is a builtin command
     for (const std::string &builtin : builtins)
@@ -60,22 +103,32 @@ void type(const std::string &cmd)
         }
     }
 
-    // Search for executable in PATH directories
-    std::vector<std::string> pathDirs = parsePATH();
-
-    for (const std::string &dir : pathDirs)
+    std::string exePath = findExecutable(cmd);
+    if (!exePath.empty())
     {
-        std::filesystem::path fullPath = std::filesystem::path(dir) / cmd;
-
-        if (isExecutable(fullPath))
-        {
-            std::cout << cmd << " is " << fullPath.string() << std::endl;
-            return;
-        }
+        std::cout << cmd << " is " << exePath << std::endl;
+        return;
     }
 
     std::cout << cmd << ": not found" << std::endl;
     return;
+}
+
+std::vector<std::string> getInput()
+{
+    std::string userInput;
+    getline(std::cin, userInput);
+
+    std::vector<std::string> tokens;
+    std::stringstream ss(userInput);
+    std::string token;
+    
+    while (ss >> token)
+    {
+        tokens.push_back(token);
+    }
+
+    return tokens;
 }
 
 int main() 
@@ -86,21 +139,23 @@ int main()
         std::cout << std::unitbuf;
         std::cerr << std::unitbuf;
 
-        std::cout << "$ ";
-        std::string userInput;
-        getline(std::cin, userInput);
+        std::cout << "$ "; // prompt
 
-        // parses input to command and arguments
-        size_t spacePos = userInput.find(" "); // separator between command and arguments
-        std::string builtin = userInput.substr(0, spacePos);
-        std::string arguments = (spacePos != std::string::npos) ? userInput.substr(spacePos + 1) : "";
+        // parses input to tokens
+        std::vector<std::string> tokens = getInput();
+        std::string cmd = tokens[0];
 
-        if (builtin == "exit") break;
-        else if (builtin == "echo") echo(arguments);
-        else if (builtin == "type") type(arguments);
+        if (cmd == "exit") break;
+        else if (cmd == "echo") echo(tokens);
+        else if (cmd == "type") type(tokens);
         else
         {
-            std::cout << userInput << ": command not found" << std::endl;
+            std::string exePath = findExecutable(cmd);
+            if (!exePath.empty())
+            {
+                // executeProgram();
+            }
+            std::cout << cmd << ": command not found" << std::endl;
         }
     };
 }

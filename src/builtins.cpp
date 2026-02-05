@@ -63,8 +63,6 @@ void cd(const std::vector<std::string> &tokens)
     try
     {
         std::filesystem::current_path(newDir);
-        std::filesystem::path newPath = std::filesystem::current_path();
-        std::cout << newPath << std::endl;
     }
     catch (const std::filesystem::filesystem_error &e)
     {

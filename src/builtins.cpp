@@ -51,3 +51,23 @@ void pwd()
 {
     std::cout << std::filesystem::current_path().string() << std::endl;
 }
+
+void cd(const std::vector<std::string> &tokens)
+{
+    if (tokens.size() != 2)
+    {
+        return;
+    }
+    std::string newDir = tokens[1];
+    
+    try
+    {
+        std::filesystem::current_path(newDir);
+        std::filesystem::path newPath = std::filesystem::current_path();
+        std::cout << newPath << std::endl;
+    }
+    catch (const std::filesystem::filesystem_error &e)
+    {
+        std::cerr << "Error changing director: " << e.what() << std::endl;
+    }
+}

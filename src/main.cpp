@@ -22,6 +22,7 @@ int main()
         else if (cmd == "echo") echo(tokens);
         else if (cmd == "type") type(tokens);
         else if (cmd == "pwd") pwd();
+        else if (cmd == "cd") cd(tokens);
         else
         {
             std::string exePath = findExecutable(cmd);

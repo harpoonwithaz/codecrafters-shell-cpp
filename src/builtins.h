@@ -11,4 +11,4 @@ inline const std::unordered_set<std::string> BUILTINS = {
 void echo(const std::vector<std::string> &tokens);
 void type(const std::vector<std::string> &tokens);
 void pwd();
-void cd(std::string newDir);
+void cd(const std::vector<std::string> &tokens);

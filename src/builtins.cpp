@@ -70,6 +70,6 @@ void cd(const std::vector<std::string> &tokens)
     }
     catch (const std::exception &e)
     {
-        std::cerr << "Error: " << e.what() << std::endl;
+        std::cerr << "Error: " << e.what() << std::endl; // caught other error
     }
 }

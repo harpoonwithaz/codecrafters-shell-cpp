@@ -64,7 +64,7 @@ void cd(const std::vector<std::string> &tokens)
     {
         std::filesystem::current_path(newDir);
     }
-    catch (const std::filesystem::filesystem_error &e)
+    catch (const std::exception &e)
     {
         std::cerr << "cd: /non-existing-director: " << e.what() << std::endl;
     }

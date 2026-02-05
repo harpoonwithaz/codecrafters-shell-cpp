@@ -58,10 +58,18 @@ void cd(const std::vector<std::string> &tokens)
     {
         return;
     }
-    std::string newDir = tokens[1];
-    
+    std::filesystem::path newDir = tokens[1];
+
     try
     {
+        if (tokens[1] == "~")
+        {
+            newDir = getHomeDirectory();
+            if (newDir.empty())
+            {
+                throw std::runtime_error("Could not find HOME directory from environment variables");
+            }
+        }
         std::filesystem::current_path(newDir);
     }
     catch (const std::filesystem::filesystem_error &ex)

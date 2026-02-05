@@ -32,8 +32,32 @@ std::vector<std::string> parsePATH()
     return directories;
 }
 
+// Helper function to get cross platform home directory path
+fs::path getHomeDirectory()
+{
+    const char *home = nullptr;
+
+#ifdef _WIN32
+    home = std::getenv("USERPROFILE");
+    if (!home)
+    {
+        // Fallback for older Windows systems
+        const char *drive = std::getenv("HOMEDRIVE");
+        const char *path = std::getenv("HOMEPATH");
+        if (drive && path)
+        {
+            return fs::path(drive) / path;
+        }
+    }
+#else
+    home = std::getenv("HOME");
+#endif
+
+    return home ? fs::path(home) : fs::path();
+}
+
 // Helper function to check if a file is executable
-bool isExecutable(const std::filesystem::path &filePath)
+bool isExecutable(const fs::path &filePath)
 {
     return access(filePath.c_str(), X_OK) == 0;
 }
@@ -45,7 +69,7 @@ std::string findExecutable(std::string cmd)
 
     for (const std::string &dir : pathDirs)
     {
-        std::filesystem::path fullPath = std::filesystem::path(dir) / cmd;
+        fs::path fullPath = fs::path(dir) / cmd;
 
         if (isExecutable(fullPath))
         {

@@ -125,13 +125,37 @@ std::vector<std::string> getInput()
     getline(std::cin, userInput);
 
     std::vector<std::string> tokens;
-    std::stringstream ss(userInput);
-    std::string token;
-
-    while (ss >> token)
+    bool inSingleQuote = false;
+    for (int i = 0; i < userInput.size(); i++)
     {
-        tokens.push_back(token);
+        if (userInput[i] == '\'')
+        {
+            inSingleQuote = !inSingleQuote; // Toggle the state of single quote
+        }
+        else if (userInput[i] == ' ' && !inSingleQuote)
+        {
+            if (!tokens.empty() && !tokens.back().empty())
+            {
+                tokens.push_back(""); // Start a new token
+            }
+        }
+        else
+        {
+            if (tokens.empty())
+            {
+                tokens.push_back(""); // Start the first token
+            }
+            tokens.back() += userInput[i]; // Append character to the current token
+        }
     }
+    // std::vector<std::string> tokens;
+    // std::stringstream ss(userInput);
+    // std::string token;
+
+    // while (ss >> token)
+    // {
+    //     tokens.push_back(token);
+    // }
 
     return tokens;
 }

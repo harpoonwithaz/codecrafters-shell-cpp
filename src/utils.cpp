@@ -123,16 +123,21 @@ std::vector<std::string> getInput()
 {
     std::string userInput;
     getline(std::cin, userInput);
-
+    
     std::vector<std::string> tokens;
-    bool inQuote = false;
+    bool inSingleQuote = false;
+    bool inDoubleQuote = false;
     for (int i = 0; i < userInput.size(); i++)
     {
-        if (userInput[i] == '\'' || userInput[i] == '\"')
+        if (userInput[i] == '\'' && !inDoubleQuote)
         {
-            inQuote = !inQuote; // Toggle the state of single quote
+            inSingleQuote = !inSingleQuote; // Toggle the state of single quote
         }
-        else if (userInput[i] == ' ' && !inQuote)
+        else if (userInput[i] == '\"' && !inSingleQuote)
+        {
+            inDoubleQuote = !inDoubleQuote;
+        }
+        else if (userInput[i] == ' ' && (!inSingleQuote || !inDoubleQuote))
         {
             if (!tokens.empty() && !tokens.back().empty())
             {

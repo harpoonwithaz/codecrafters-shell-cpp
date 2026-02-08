@@ -124,6 +124,8 @@ std::vector<std::string> getInput()
     std::string userInput;
     getline(std::cin, userInput);
     
+    //   "shell  example"  "script""test"
+    // -> shell  example scripttest
     std::vector<std::string> tokens;
     bool inSingleQuote = false;
     bool inDoubleQuote = false;
@@ -137,7 +139,7 @@ std::vector<std::string> getInput()
         {
             inDoubleQuote = !inDoubleQuote;
         }
-        else if (userInput[i] == ' ' && (!inSingleQuote || !inDoubleQuote))
+        else if (userInput[i] == ' ' && (!inSingleQuote && !inDoubleQuote))
         {
             if (!tokens.empty() && !tokens.back().empty())
             {

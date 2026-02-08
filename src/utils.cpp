@@ -129,24 +129,31 @@ std::vector<std::string> getInput()
     bool inDoubleQuote = false;
     for (int i = 0; i < userInput.size(); i++)
     {
-        if (userInput[i] == '\'' && !inDoubleQuote)
+        char c = userInput[i];
+        if (c == '\'' && !inDoubleQuote)
         {
-            inSingleQuote = !inSingleQuote; // Toggle the state of single quote
+            inSingleQuote = !inSingleQuote;
         }
-        else if (userInput[i] == '\"' && !inSingleQuote)
+        else if (c == '\"' && !inSingleQuote)
         {
             inDoubleQuote = !inDoubleQuote;
         }
-        else if (userInput[i] == '\\' && (!inSingleQuote && !inDoubleQuote))
+        else if (c == '\\')
         {
-            if (tokens.empty())
+            // hardcoded characters we escape if in double quotes
+            bool specialEscape = (c == '\"' || c == '\\' || c == '$' || c == '`');
+            if (!inSingleQuote && !inDoubleQuote)
             {
-                tokens.push_back(""); // Start the first token
+                c = userInput[i + 1];
+                i++; // skip over next iteration
             }
-            tokens.back() += userInput[i+1]; // Append character to the current token
-            i++; // skip over i next iteration
+            else if (inDoubleQuote && specialEscape)
+            {
+                c = userInput[i + 1];
+                i++; // skip over next iteration
+            }
         }
-        else if (userInput[i] == ' ' && (!inSingleQuote && !inDoubleQuote))
+        else if (c == ' ' && (!inSingleQuote && !inDoubleQuote))
         {
             if (!tokens.empty() && !tokens.back().empty())
             {
@@ -159,7 +166,7 @@ std::vector<std::string> getInput()
             {
                 tokens.push_back(""); // Start the first token
             }
-            tokens.back() += userInput[i]; // Append character to the current token
+            tokens.back() += c; // Append character to the current token
         }
     }
 

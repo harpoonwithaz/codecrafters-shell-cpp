@@ -149,7 +149,7 @@ std::vector<std::string> getInput()
             }
             else if (inDoubleQuote && specialEscape)
             {
-                c = userInput[i + 1];
+                c = userInput[i];
                 i++; // skip over next iteration
             }
         }

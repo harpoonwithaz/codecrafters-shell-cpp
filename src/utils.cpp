@@ -149,8 +149,11 @@ std::vector<std::string> getInput()
             }
             else if (inDoubleQuote && specialEscape)
             {
-                c = userInput[i];
-                i++; // skip over next iteration
+                if (tokens.empty())
+                {
+                    tokens.push_back(""); // Start the first token
+                }
+                tokens.back() += c; // Append character to the current token
             }
         }
         else if (c == ' ' && (!inSingleQuote && !inDoubleQuote))

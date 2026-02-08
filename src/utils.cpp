@@ -122,56 +122,96 @@ void executeProgram(const std::string &program,
 std::vector<std::string> getInput()
 {
     std::string userInput;
-    getline(std::cin, userInput);
-    
+    if (!std::getline(std::cin, userInput))
+        return {};
+
     std::vector<std::string> tokens;
     bool inSingleQuote = false;
     bool inDoubleQuote = false;
-    for (int i = 0; i < userInput.size(); i++)
+
+    for (size_t i = 0; i < userInput.size(); ++i)
     {
         char c = userInput[i];
+
         if (c == '\'' && !inDoubleQuote)
         {
             inSingleQuote = !inSingleQuote;
+            continue;
         }
-        else if (c == '\"' && !inSingleQuote)
+
+        if (c == '\"' && !inSingleQuote)
         {
             inDoubleQuote = !inDoubleQuote;
+            continue;
         }
-        else if (c == '\\')
+
+        if (c == '\\')
         {
-            // hardcoded characters we escape if in double quotes
-            bool specialEscape = (c == '\"' || c == '\\' || c == '$' || c == '`');
-            if (!inSingleQuote && !inDoubleQuote)
-            {
-                i++; // skip over next iteration
-            }
-            else if (inDoubleQuote && specialEscape)
+            if (inSingleQuote)
             {
                 if (tokens.empty())
+                    tokens.push_back("");
+                tokens.back() += '\\';
+                continue;
+            }
+
+            if (i + 1 >= userInput.size())
+            {
+                if (tokens.empty())
+                    tokens.push_back("");
+                tokens.back() += '\\';
+                continue;
+            }
+
+            char next = userInput[i + 1];
+
+            if (inDoubleQuote)
+            {
+                // In double quotes a backslash only escapes: " \ $ `
+                if (next == '"' || next == '\\' || next == '$' || next == '`')
                 {
-                    tokens.push_back(""); // Start the first token
+                    if (tokens.empty())
+                        tokens.push_back("");
+                    tokens.back() += next;
+                    ++i;
+                    continue;
                 }
-                tokens.back() += userInput[i + 1]; // Append character to the current token
-                i++;
+                else
+                {
+                    if (tokens.empty())
+                        tokens.push_back("");
+                    tokens.back() += '\\';
+                    continue;
+                }
+            }
+            else
+            {
+                // Outside quotes backslash escapes the next character unconditionally
+                if (tokens.empty())
+                    tokens.push_back("");
+                tokens.back() += next;
+                ++i;
+                continue;
             }
         }
-        else if (c == ' ' && (!inSingleQuote && !inDoubleQuote))
+
+        if (c == ' ' && !inSingleQuote && !inDoubleQuote)
         {
             if (!tokens.empty() && !tokens.back().empty())
-            {
-                tokens.push_back(""); // Start a new token
-            }
+                tokens.push_back("");
+            continue;
         }
-        else
-        {
-            if (tokens.empty())
-            {
-                tokens.push_back(""); // Start the first token
-            }
-            tokens.back() += c; // Append character to the current token
-        }
+
+        if (tokens.empty())
+            tokens.push_back("");
+        tokens.back() += c;
     }
 
-    return tokens;
+    // Remove empty tokens (possible leading/trailing/multiple spaces)
+    std::vector<std::string> result;
+    for (auto &t : tokens)
+        if (!t.empty())
+            result.push_back(t);
+
+    return result;
 }

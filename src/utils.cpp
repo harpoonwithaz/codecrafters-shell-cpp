@@ -153,6 +153,7 @@ std::vector<std::string> getInput()
                     tokens.push_back(""); // Start the first token
                 }
                 tokens.back() += userInput[i + 1]; // Append character to the current token
+                i++;
             }
         }
         else if (c == ' ' && (!inSingleQuote && !inDoubleQuote))

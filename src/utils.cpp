@@ -137,7 +137,7 @@ std::vector<std::string> getInput()
         {
             inDoubleQuote = !inDoubleQuote;
         }
-        else if (userInput[i] == '\\')
+        else if (userInput[i] == '\\' && (!inSingleQuote && !inDoubleQuote))
         {
             if (tokens.empty())
             {
